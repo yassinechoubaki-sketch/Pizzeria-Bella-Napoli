@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriLife - Guida all'Alimentazione Equilibrata</title>
+    <!-- Caricamento di Tailwind CSS per uno styling moderno, naturale e responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Caricamento del font Google 'Inter' -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Configurazione colori personalizzati (Verde Salvia, Crema, Antracite) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFCF9',
+                            100: '#F7F5EE',
+                            200: '#ECE8DA',
+                        },
+                        sage: {
+                            50: '#F2F6F3',
+                            100: '#E1EAE3',
+                            200: '#C5D6C9',
+                            500: '#6B8E78',
+                            600: '#53735F',
+                            700: '#415B4B',
+                        },
+                        charcoal: {
+                            700: '#3D4240',
+                            800: '#2A2E2C',
+                            900: '#1C1F1E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-cream-100 text-charcoal-800 font-sans antialiased selection:bg-sage-200 selection:text-charcoal-900 min-h-screen flex flex-col">
+
+    <!-- Contenitore Notifica (Toast) per feedback azioni come la copia dei comandi Git -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-charcoal-900 text-cream-50 px-5 py-3 rounded-2xl shadow-xl flex items-center space-x-3 border border-sage-600">
+        <span class="text-sage-200 text-lg">✓</span>
+        <span id="toast-message" class="text-sm font-medium">Comando copiato negli appunti!</span>
+    </div>
+
+    <!-- Header Principale Elegante -->
+    <header class="bg-gradient-to-br from-sage-700 via-sage-600 to-charcoal-800 text-cream-50 shadow-lg relative overflow-hidden">
+        <!-- Elemento decorativo geometrico sottile -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <circle cx="85" cy="20" r="35" fill="currentColor" />
+                <circle cx="15" cy="90" r="25" fill="currentColor" />
+            </svg>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 relative z-10 text-center">
+            <div class="inline-flex items-center space-x-2 bg-cream-50/15 backdrop-blur-sm border border-cream-50/20 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-cream-100 mb-5">
+                <span>🌿</span>
+                <span>Benessere Quotidiano & Progetto Collaborativo</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4">
+                NutriLife
+            </h1>
+            <p class="text-lg sm:text-xl text-cream-200 max-w-2xl mx-auto font-light leading-relaxed">
+                Guida all'Alimentazione Equilibrata: scopri combinazioni nutrizionali bilanciate, spuntini rigeneranti e bevande naturali per il tuo benessere quotidiano.
+            </p>
+        </div>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
+
+        <!-- Sezione 1: Esploratore Nutrizionale con Navigazione a Schede (Tab) -->
+        <section aria-labelledby="nutrition-section-title" class="space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-cream-200 pb-6">
+                <div>
+                    <h2 id="nutrition-section-title" class="text-2xl sm:text-3xl font-bold text-charcoal-900">
+                        Catalogo Nutrizionale
+                    </h2>
+                    <p class="text-charcoal-700 mt-1 text-sm sm:text-base">
+                        Seleziona una categoria per esplorare i valori energetici e i benefici dei singoli alimenti.
+                    </p>
+                </div>
+
+                <!-- Barra di Ricerca Rapida e Filtro -->
+                <div class="w-full md:w-72">
+                    <label for="search-input" class="sr-only">Cerca alimento</label>
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            placeholder="Filtra per nome o nutriente..." 
+                            class="w-full bg-cream-50 border border-sage-200 text-charcoal-800 text-sm rounded-2xl pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent transition shadow-sm"
+                        >
+                        <span class="absolute left-3.5 top-2.5 text-sage-600 text-base">🔍</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra di Navigazione a Schede (Tab) -->
+            <div role="tablist" aria-label="Categorie alimentari" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-cream-200/70 p-2 rounded-3xl border border-sage-200/60">
+                <button 
+                    role="tab" 
+                    id="tab-piatti" 
+                    aria-selected="true" 
+                    aria-controls="panel-content"
+                    data-category="piatti"
+                    class="tab-btn flex items-center justify-center space-x-2.5 py-3.5 px-5 rounded-2xl font-semibold text-sm sm:text-base transition-all duration-200 bg-sage-600 text-white shadow-md cursor-pointer"
+                >
+                    <span class="text-xl">🥗</span>
+                    <span>Piatti Unici</span>
+                </button>
+
+                <button 
+                    role="tab" 
+                    id="tab-spuntini" 
+                    aria-selected="false" 
+                    aria-controls="panel-content"
+                    data-category="spuntini"
+                    class="tab-btn flex items-center justify-center space-x-2.5 py-3.5 px-5 rounded-2xl font-semibold text-sm sm:text-base transition-all duration-200 text-charcoal-700 hover:bg-cream-50/80 cursor-pointer"
+                >
+                    <span class="text-xl">🍎</span>
+                    <span>Spuntini Sani</span>
+                </button>
+
+                <button 
+                    role="tab" 
+                    id="tab-bevande" 
+                    aria-selected="false" 
+                    aria-controls="panel-content"
+                    data-category="bevande"
+                    class="tab-btn flex items-center justify-center space-x-2.5 py-3.5 px-5 rounded-2xl font-semibold text-sm sm:text-base transition-all duration-200 text-charcoal-700 hover:bg-cream-50/80 cursor-pointer"
+                >
+                    <span class="text-xl">🍵</span>
+                    <span>Bevande Naturali</span>
+                </button>
+            </div>
+
+            <!-- Intestazione Dinamica della Scheda Attiva + Riepilogo Calorie -->
+            <div class="bg-sage-50 border border-sage-200 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span id="category-badge" class="inline-block text-xs font-bold uppercase tracking-wider text-sage-700 bg-sage-200/70 px-3 py-1 rounded-full mb-2">
+                        Branch: feature/piatti-unici
+                    </span>
+                    <h3 id="category-title" class="text-xl font-bold text-charcoal-900">Piatti Unici Bilanciati</h3>
+                    <p id="category-subtitle" class="text-sm text-charcoal-700 mt-0.5">Combinazioni complete di carboidrati complessi, proteine magre, grassi buoni e fibre.</p>
+                </div>
+                <div class="bg-cream-50 px-4 py-3 rounded-2xl border border-sage-200 text-center sm:text-right shrink-0">
+                    <span class="block text-xs text-charcoal-700 font-medium">Media Energetica Sezione</span>
+                    <span id="category-avg-kcal" class="text-lg font-bold text-sage-700">495 kcal</span>
+                </div>
+            </div>
+
+            <!-- Griglia Dinamica delle Portate / Alimenti -->
+            <div id="panel-content" role="tabpanel" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Le card vengono popolate dinamicamente tramite JavaScript -->
+            </div>
+
+            <!-- Messaggio Nessun Risultato (nascosto di default) -->
+            <div id="empty-state" class="hidden text-center py-12 bg-cream-50 rounded-3xl border border-dashed border-sage-300">
+                <p class="text-3xl mb-2">🌱</p>
+                <h4 class="text-lg font-semibold text-charcoal-900">Nessun alimento trovato</h4>
+                <p class="text-sm text-charcoal-700 mt-1">Prova a modificare i termini di ricerca nella barra qui sopra.</p>
+            </div>
+        </section>
+
+        <!-- Sezione 2: Flusso di Sviluppo Collaborativo GitHub (Template Didattico) -->
+        <section aria-labelledby="github-workflow-title" class="bg-cream-50 rounded-3xl border border-sage-200 shadow-sm p-6 sm:p-10 space-y-8">
+            <div class="border-b border-cream-200 pb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-sage-700 bg-sage-100 px-3 py-1 rounded-full mb-3">
+                        <span>🐙</span>
+                        <span>Architettura & Version Control</span>
+                    </div>
+                    <h2 id="github-workflow-title" class="text-2xl sm:text-3xl font-bold text-charcoal-900">
+                        Flusso di Sviluppo Collaborativo su GitHub
+                    </h2>
+                    <p class="text-charcoal-700 mt-2 text-sm sm:text-base max-w-3xl">
+                        Questo progetto segue il modello <strong>Feature Branch Workflow</strong>: ogni membro del team lavora su un ramo isolato per sviluppare la propria sezione prima dell'integrazione finale nel ramo principale <code class="bg-cream-200 px-2 py-0.5 rounded-lg text-charcoal-900 font-mono text-xs">main</code>.
+                    </p>
+                </div>
+                <div class="flex items-center space-x-2 text-xs font-mono bg-charcoal-900 text-cream-100 px-4 py-2.5 rounded-2xl self-start lg:self-center">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sage-500 animate-pulse"></span>
+                    <span>Repository: team-nutrilife/guida-alimentare</span>
+                </div>
+            </div>
+
+            <!-- Ruoli del Team e Branch Associati -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Card Project Manager -->
+                <div class="bg-cream-100/80 border border-sage-200 rounded-2xl p-5 flex flex-col justify-between hover:border-sage-500 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-10 h-10 rounded-xl bg-charcoal-800 text-cream-50 flex items-center justify-center font-bold text-sm">PM</span>
+                            <span class="text-xs font-mono bg-charcoal-800 text-cream-50 px-2.5 py-1 rounded-lg">main</span>
+                        </div>
+                        <h3 class="font-bold text-charcoal-900 text-base">Project Manager</h3>
+                        <p class="text-xs text-sage-700 font-semibold mt-0.5">Coordinamento & Merge</p>
+                        <p class="text-sm text-charcoal-700 mt-3 leading-relaxed">
+                            Inizializza il repository, crea la struttura base HTML/Tailwind, revisiona le Pull Request e gestisce il merge finale su <code class="font-mono text-xs">main</code>.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-cream-200 text-xs text-charcoal-700 font-medium">
+                        Responsabilità: Struttura & Review
+                    </div>
+                </div>
+
+                <!-- Card Sviluppatore A -->
+                <div class="bg-cream-100/80 border border-sage-200 rounded-2xl p-5 flex flex-col justify-between hover:border-sage-500 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-10 h-10 rounded-xl bg-sage-600 text-white flex items-center justify-center font-bold text-sm">Dev A</span>
+                            <span class="text-xs font-mono bg-sage-200 text-charcoal-900 px-2.5 py-1 rounded-lg">feature/piatti-unici</span>
+                        </div>
+                        <h3 class="font-bold text-charcoal-900 text-base">Sviluppatore A</h3>
+                        <p class="text-xs text-sage-700 font-semibold mt-0.5">Modulo Piatti Unici</p>
+                        <p class="text-sm text-charcoal-700 mt-3 leading-relaxed">
+                            Sviluppa i contenuti, il calcolo delle kcal e le schede nutrizionali della prima tab dedicata ai piatti principali bilanciati.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-cream-200 text-xs text-charcoal-700 font-medium">
+                        Stato: <span class="text-sage-700 font-semibold">Merged ✓</span>
+                    </div>
+                </div>
+
+                <!-- Card Sviluppatore B -->
+                <div class="bg-cream-100/80 border border-sage-200 rounded-2xl p-5 flex flex-col justify-between hover:border-sage-500 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-10 h-10 rounded-xl bg-sage-600 text-white flex items-center justify-center font-bold text-sm">Dev B</span>
+                            <span class="text-xs font-mono bg-sage-200 text-charcoal-900 px-2.5 py-1 rounded-lg">feature/spuntini-sani</span>
+                        </div>
+                        <h3 class="font-bold text-charcoal-900 text-base">Sviluppatore B</h3>
+                        <p class="text-xs text-sage-700 font-semibold mt-0.5">Modulo Spuntini Sani</p>
+                        <p class="text-sm text-charcoal-700 mt-3 leading-relaxed">
+                            Implementa la seconda scheda relativa agli snack spezza-fame salutari, ricchi di micronutrienti, fibre e antiossidanti.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-cream-200 text-xs text-charcoal-700 font-medium">
+                        Stato: <span class="text-sage-700 font-semibold">Merged ✓</span>
+                    </div>
+                </div>
+
+                <!-- Card Sviluppatore C -->
+                <div class="bg-cream-100/80 border border-sage-200 rounded-2xl p-5 flex flex-col justify-between hover:border-sage-500 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-10 h-10 rounded-xl bg-sage-600 text-white flex items-center justify-center font-bold text-sm">Dev C</span>
+                            <span class="text-xs font-mono bg-sage-200 text-charcoal-900 px-2.5 py-1 rounded-lg">feature/bevande</span>
+                        </div>
+                        <h3 class="font-bold text-charcoal-900 text-base">Sviluppatore C</h3>
+                        <p class="text-xs text-sage-700 font-semibold mt-0.5">Modulo Bevande Naturali</p>
+                        <p class="text-sm text-charcoal-700 mt-3 leading-relaxed">
+                            Cura la terza sezione dedicata all'idratazione naturale, infusi ed estratti senza zuccheri aggiunti, aprendo la PR finale.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-cream-200 text-xs text-charcoal-700 font-medium">
+                        Stato: <span class="text-sage-700 font-semibold">Merged ✓</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sequenza Operativa dei Comandi Git Eseguiti -->
+            <div class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold text-charcoal-900 flex items-center space-x-2">
+                        <span>⌨️</span>
+                        <span>Comandi Git Eseguiti durante l'Esercizio</span>
+                    </h3>
+                    <span class="text-xs text-charcoal-700">Clicca su un blocco per copiare i comandi</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- Blocco Comandi 1: Setup PM -->
+                    <div class="bg-charcoal-900 text-cream-100 rounded-2xl p-5 border border-charcoal-700 relative group">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-charcoal-700">
+                            <span class="text-xs font-semibold text-sage-200 uppercase tracking-wider">1. Setup Iniziale (Project Manager)</span>
+                            <button 
+                                onclick="copyGitCommands('cmd-pm')" 
+                                class="text-xs bg-charcoal-800 hover:bg-sage-600 text-cream-100 px-3 py-1.5 rounded-xl transition cursor-pointer"
+                            >
+                                Copia
+                            </button>
+                        </div>
+                        <pre id="cmd-pm" class="text-xs sm:text-sm font-mono text-cream-200 overflow-x-auto leading-relaxed"><code>git clone https://github.com/team-nutrilife/guida-alimentare.git
+cd guida-alimentare
+git add index.html
+git commit -m "feat: struttura base template NutriLife"
+git push -u origin main</code></pre>
+                    </div>
+
+                    <!-- Blocco Comandi 2: Sviluppo su Branch -->
+                    <div class="bg-charcoal-900 text-cream-100 rounded-2xl p-5 border border-charcoal-700 relative group">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-charcoal-700">
+                            <span class="text-xs font-semibold text-sage-200 uppercase tracking-wider">2. Sviluppo Feature (Sviluppatori A, B, C)</span>
+                            <button 
+                                onclick="copyGitCommands('cmd-dev')" 
+                                class="text-xs bg-charcoal-800 hover:bg-sage-600 text-cream-100 px-3 py-1.5 rounded-xl transition cursor-pointer"
+                            >
+                                Copia
+                            </button>
+                        </div>
+                        <pre id="cmd-dev" class="text-xs sm:text-sm font-mono text-cream-200 overflow-x-auto leading-relaxed"><code>git checkout -b feature/piatti-unici
+# Modifica file e aggiunta contenuti nutrizionali
+git add .
+git commit -m "feat(piatti): aggiunte portate bilanciate e kcal"
+git push -u origin feature/piatti-unici</code></pre>
+                    </div>
+
+                    <!-- Blocco Comandi 3: Sincronizzazione e Risoluzione Conflitti -->
+                    <div class="bg-charcoal-900 text-cream-100 rounded-2xl p-5 border border-charcoal-700 relative group">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-charcoal-700">
+                            <span class="text-xs font-semibold text-sage-200 uppercase tracking-wider">3. Aggiornamento da Main (Pre-Pull Request)</span>
+                            <button 
+                                onclick="copyGitCommands('cmd-sync')" 
+                                class="text-xs bg-charcoal-800 hover:bg-sage-600 text-cream-100 px-3 py-1.5 rounded-xl transition cursor-pointer"
+                            >
+                                Copia
+                            </button>
+                        </div>
+                        <pre id="cmd-sync" class="text-xs sm:text-sm font-mono text-cream-200 overflow-x-auto leading-relaxed"><code>git checkout main
+git pull origin main
+git checkout feature/spuntini-sani
+git merge main
+git push origin feature/spuntini-sani</code></pre>
+                    </div>
+
+                    <!-- Blocco Comandi 4: Merge Finale PM -->
+                    <div class="bg-charcoal-900 text-cream-100 rounded-2xl p-5 border border-charcoal-700 relative group">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-charcoal-700">
+                            <span class="text-xs font-semibold text-sage-200 uppercase tracking-wider">4. Revisione e Merge Finale (Project Manager)</span>
+                            <button 
+                                onclick="copyGitCommands('cmd-merge')" 
+                                class="text-xs bg-charcoal-800 hover:bg-sage-600 text-cream-100 px-3 py-1.5 rounded-xl transition cursor-pointer"
+                            >
+                                Copia
+                            </button>
+                        </div>
+                        <pre id="cmd-merge" class="text-xs sm:text-sm font-mono text-cream-200 overflow-x-auto leading-relaxed"><code>git checkout main
+git merge --no-ff feature/bevande
+git push origin main
+git branch -d feature/bevande</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Pulito -->
+    <footer class="bg-charcoal-900 text-cream-200 border-t border-charcoal-800 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <div class="flex items-center space-x-2">
+                <span class="text-lg">🌿</span>
+                <span class="font-semibold text-white">NutriLife</span>
+                <span class="text-cream-200/60">|</span>
+                <span class="text-cream-200/80">Guida all'Alimentazione Equilibrata</span>
+            </div>
+            <p class="text-xs text-cream-200/70 text-center sm:text-right">
+                Progetto didattico collaborativo Git & GitHub • Realizzato con HTML5, Tailwind CSS e Vanilla JS
+            </p>
+        </div>
+    </footer>
+
+    <!-- Logica Applicativa JavaScript -->
+    <script>
+        /**
+         * Dataset strutturato delle tre categorie nutrizionali.
+         * Ogni sezione corrisponde a un branch sviluppato dal team.
+         */
+        const nutritionDatabase = {
+            piatti: {
+                badge: "Branch: feature/piatti-unici (Sviluppatore A)",
+                title: "Piatti Unici Bilanciati",
+                subtitle: "Combinazioni complete di carboidrati complessi, proteine magre, grassi buoni e fibre.",
+                items: [
+                    {
+                        name: "Buddha Bowl Quinoa e Salmone",
+                        kcal: 540,
+                        icon: "🥗",
+                        tag: "Omega-3 & Proteine",
+                        macros: { carbo: "48g", prot: "32g", grassi: "22g" },
+                        description: "Base di quinoa tricolore integrale con trancio di salmone al vapore, avocado maturo, edamame e semi di sesamo tostati. Ideale per il recupero muscolare e la sazietà prolungata."
+                    },
+                    {
+                        name: "Riso Venere, Ceci e Verdure Grigliate",
+                        kcal: 460,
+                        icon: "🍛",
+                        tag: "100% Vegetale",
+                        macros: { carbo: "64g", prot: "18g", grassi: "12g" },
+                        description: "Riso integrale nero ricco di antociani abbinato a ceci croccanti alle erbe mediterranee, zucchine e peperoni grigliati con un filo d'olio extravergine d'oliva a crudo."
+                    },
+                    {
+                        name: "Petto di Pollo alle Erbe con Patate Dolci",
+                        kcal: 485,
+                        icon: "🍗",
+                        tag: "Basso Indice Glicemico",
+                        macros: { carbo: "44g", prot: "42g", grassi: "14g" },
+                        description: "Filetto di pollo cotto a bassa temperatura con rosmarino e timo, accompagnato da cubetti di patata dolce al forno e spinacino fresco condito con limone."
+                    },
+                    {
+                        name: "Farro Integrale con Feta, Pomodorini e Olive",
+                        kcal: 495,
+                        icon: "🌾",
+                        tag: "Dieta Mediterranea",
+                        macros: { carbo: "58g", prot: "19g", grassi: "19g" },
+                        description: "Chicchi di farro decorticato al dente con cubetti di formaggio feta greca, pomodorini datterini, cetrioli croccanti, olive taggiasche e origano fresco."
+                    }
+                ]
+            },
+            spuntini: {
+                badge: "Branch: feature/spuntini-sani (Sviluppatore B)",
+                title: "Spuntini Sani & Spezza-Fame",
+                subtitle: "Merende bilanciate per mantenere stabili i livelli di glicemia ed energia tra i pasti principali.",
+                items: [
+                    {
+                        name: "Yogurt Greco 0% con Frutti di Bosco e Noci",
+                        kcal: 210,
+                        icon: "🥣",
+                        tag: "Ricco di Probiotici",
+                        macros: { carbo: "16g", prot: "18g", grassi: "8g" },
+                        description: "150g di yogurt greco bianco al naturale arricchito con mirtilli freschi antiossidanti, lamponi e tre gherigli di noce fonte di acidi grassi essenziali."
+                    },
+                    {
+                        name: "Mela Croccante con Crema di Mandorle 100%",
+                        kcal: 195,
+                        icon: "🍎",
+                        tag: "Fibre & Energia",
+                        macros: { carbo: "24g", prot: "5g", grassi: "9g" },
+                        description: "Fette di mela biologica ricca di pectina accompagnate da un cucchiaio di crema pura di mandorle tostate senza zuccheri né oli aggiunti."
+                    },
+                    {
+                        name: "Pane di Segale con Avocado e Semi di Zucca",
+                        kcal: 230,
+                        icon: "🥑",
+                        tag: "Grassi Salutari",
+                        macros: { carbo: "22g", prot: "7g", grassi: "13g" },
+                        description: "Una fetta di pane integrale di segale tostato con purea di avocado condita con lime, pepe nero e una manciata di semi di zucca ricchi di magnesio."
+                    },
+                    {
+                        name: "Hummus di Ceci con Bastoncini di Carote",
+                        kcal: 175,
+                        icon: "🥕",
+                        tag: "Leggero & Croccante",
+                        macros: { carbo: "20g", prot: "7g", grassi: "7g" },
+                        description: "Crema vellutata di ceci, salsa tahina di sesamo, limone e cumino servita con crudité di carote dolci e gambi di sedano fresco."
+                    }
+                ]
+            },
+            bevande: {
+                badge: "Branch: feature/bevande (Sviluppatore C)",
+                title: "Bevande Naturali & Infusi",
+                subtitle: "Soluzioni idratanti prive di zuccheri raffinati per favorire depurazione, focus e digestione.",
+                items: [
+                    {
+                        name: "Tè Verde Matcha Cerimoniale",
+                        kcal: 12,
+                        icon: "🍵",
+                        tag: "Antiossidante & Focus",
+                        macros: { carbo: "2g", prot: "1g", grassi: "0g" },
+                        description: "Polvere pregiata di foglie di tè verde giapponese ricca di catechine (EGCG) e L-teanina, per un'energia mentale costante senza picchi di nervosismo."
+                    },
+                    {
+                        name: "Acqua Aromatizzata Zenzero, Limone e Menta",
+                        kcal: 8,
+                        icon: "🍋",
+                        tag: "Idratazione & Detox",
+                        macros: { carbo: "2g", prot: "0g", grassi: "0g" },
+                        description: "Infusione a freddo di radice fresca di zenzero, fettine di limone non trattato e foglie di menta piperita. Rinfrescante e stimolante per la digestione."
+                    },
+                    {
+                        name: "Estratto Verde di Cetriolo, Mela e Spinaci",
+                        kcal: 85,
+                        icon: "🥬",
+                        tag: "Multivitaminico",
+                        macros: { carbo: "19g", prot: "2g", grassi: "0g" },
+                        description: "Succo estratto a freddo per preservare gli enzimi vivi, con cetriolo idratante, foglie giovani di spinacio, mela verde e una goccia di lime."
+                    },
+                    {
+                        name: "Tisana Rilassante Camomilla, Finocchio e Melissa",
+                        kcal: 5,
+                        icon: "🌼",
+                        tag: "Sera & Digestione",
+                        macros: { carbo: "1g", prot: "0g", grassi: "0g" },
+                        description: "Infuso caldo serale a base di fiori interi di camomilla, semi di finocchio dolci e foglie di melissa per favorire il rilassamento muscolare e il riposo notturno."
+                    }
+                ]
+            }
+        };
+
+        // Stato corrente dell'applicazione
+        let currentCategory = 'piatti';
+        let currentSearchQuery = '';
+
+        // Riferimenti agli elementi DOM
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const panelContent = document.getElementById('panel-content');
+        const emptyState = document.getElementById('empty-state');
+        const searchInput = document.getElementById('search-input');
+        const categoryBadge = document.getElementById('category-badge');
+        const categoryTitle = document.getElementById('category-title');
+        const categorySubtitle = document.getElementById('category-subtitle');
+        const categoryAvgKcal = document.getElementById('category-avg-kcal');
+
+        /**
+         * Renderizza le card della categoria selezionata applicando l'eventuale filtro di ricerca.
+         */
+        function renderNutritionCards() {
+            try {
+                const categoryData = nutritionDatabase[currentCategory];
+                if (!categoryData) return;
+
+                // Aggiorna intestazione della sezione attiva
+                categoryBadge.textContent = categoryData.badge;
+                categoryTitle.textContent = categoryData.title;
+                categorySubtitle.textContent = categoryData.subtitle;
+
+                // Filtra gli alimenti in base al testo cercato
+                const query = currentSearchQuery.toLowerCase().trim();
+                const filteredItems = categoryData.items.filter(item => 
+                    item.name.toLowerCase().includes(query) ||
+                    item.description.toLowerCase().includes(query) ||
+                    item.tag.toLowerCase().includes(query)
+                );
+
+                // Calcola la media calorica degli elementi visualizzati
+                if (filteredItems.length > 0) {
+                    const totalKcal = filteredItems.reduce((sum, item) => sum + item.kcal, 0);
+                    const avgKcal = Math.round(totalKcal / filteredItems.length);
+                    categoryAvgKcal.textContent = `${avgKcal} kcal`;
+                    emptyState.classList.add('hidden');
+                    panelContent.classList.remove('hidden');
+                } else {
+                    categoryAvgKcal.textContent = `0 kcal`;
+                    panelContent.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                }
+
+                // Genera l'HTML delle card
+                panelContent.innerHTML = filteredItems.map(item => `
+                    <article class="bg-cream-50 rounded-3xl border border-sage-200/90 p-6 shadow-sm hover:shadow-md hover:border-sage-500 transition-all duration-200 flex flex-col justify-between group">
+                        <div>
+                            <!-- Intestazione Card: Icona e Badge Kcal -->
+                            <div class="flex items-start justify-between gap-3 mb-4">
+                                <div class="w-14 h-14 rounded-2xl bg-sage-100 border border-sage-200 flex items-center justify-center text-3xl group-hover:scale-105 transition-transform">
+                                    ${item.icon}
+                                </div>
+                                <div class="text-right">
+                                    <span class="inline-block bg-sage-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-xs">
+                                        ${item.kcal} kcal
+                                    </span>
+                                    <span class="block text-[11px] font-semibold text-sage-700 mt-1.5">
+                                        ${item.tag}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Nome Alimento e Descrizione Nutrizionale -->
+                            <h4 class="text-lg font-bold text-charcoal-900 mb-2 leading-snug">
+                                ${item.name}
+                            </h4>
+                            <p class="text-sm text-charcoal-700 leading-relaxed mb-5">
+                                ${item.description}
+                            </p>
+                        </div>
+
+                        <!-- Ripartizione Macronutrienti -->
+                        <div class="pt-4 border-t border-cream-200 grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-cream-100 rounded-xl py-2 px-1">
+                                <span class="block text-[10px] uppercase tracking-wider text-charcoal-700 font-semibold">Carbo</span>
+                                <span class="text-xs font-bold text-charcoal-900">${item.macros.carbo}</span>
+                            </div>
+                            <div class="bg-cream-100 rounded-xl py-2 px-1">
+                                <span class="block text-[10px] uppercase tracking-wider text-charcoal-700 font-semibold">Proteine</span>
+                                <span class="text-xs font-bold text-charcoal-900">${item.macros.prot}</span>
+                            </div>
+                            <div class="bg-cream-100 rounded-xl py-2 px-1">
+                                <span class="block text-[10px] uppercase tracking-wider text-charcoal-700 font-semibold">Grassi</span>
+                                <span class="text-xs font-bold text-charcoal-900">${item.macros.grassi}</span>
+                            </div>
+                        </div>
+                    </article>
+                `).join('');
+            } catch (error) {
+                console.error("Errore durante il rendering delle schede nutrizionali:", error);
+            }
+        }
+
+        /**
+         * Gestisce il cambio di scheda (Tab) aggiornando gli stili attivi e l'accessibilità ARIA.
+         */
+        function switchTab(selectedCategory) {
+            currentCategory = selectedCategory;
+
+            tabButtons.forEach(btn => {
+                const isSelected = btn.dataset.category === selectedCategory;
+                btn.setAttribute('aria-selected', isSelected);
+
+                if (isSelected) {
+                    btn.classList.remove('text-charcoal-700', 'hover:bg-cream-50/80');
+                    btn.classList.add('bg-sage-600', 'text-white', 'shadow-md');
+                } else {
+                    btn.classList.remove('bg-sage-600', 'text-white', 'shadow-md');
+                    btn.classList.add('text-charcoal-700', 'hover:bg-cream-50/80');
+                }
+            });
+
+            renderNutritionCards();
+        }
+
+        /**
+         * Copia il contenuto di un blocco comandi Git negli appunti utilizzando execCommand
+         * (compatibile anche in ambienti iFrame sandbox) e mostra una notifica visiva.
+         */
+        function copyGitCommands(elementId) {
+            try {
+                const codeElement = document.getElementById(elementId);
+                if (!codeElement) return;
+
+                const textToCopy = codeElement.innerText;
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = textToCopy;
+                tempTextArea.style.position = 'fixed';
+                tempTextArea.style.left = '-9999px';
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempTextArea);
+
+                showToast("Comandi Git copiati negli appunti!");
+            } catch (err) {
+                console.error("Impossibile copiare il testo:", err);
+                showToast("Errore durante la copia dei comandi.");
+            }
+        }
+
+        /**
+         * Mostra un messaggio di conferma temporaneo in basso a destra.
+         */
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const toastMessage = document.getElementById('toast-message');
+            if (!toast || !toastMessage) return;
+
+            toastMessage.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
